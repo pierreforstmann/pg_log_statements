@@ -77,6 +77,14 @@ NB: IP address is tested against `remote_host` of `Port` structure.
 To enable `log_statement` parameter for new server process started for some specific database, run:
 
 `select pgls_start_filter('database_name', 'your_database_name');`
+
+To disable `log_statement` filter mode, run for the specific filter:
+
+`select pgls_stop_filter('<filter name>','<filter value>');`
+
+For example to disable `user_name` filter for user `your_user`, run:
+
+`select pgls_stop_filter('user_name','your_user');`
     
 Current filter mode configuration can be listed with:
 

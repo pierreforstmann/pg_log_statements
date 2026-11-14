@@ -245,7 +245,7 @@ pgls_shmem_startup(void)
 	pglsFilter	*filters;
 	int		i;
 
-	elog(DEBUG5, "pg_log_statements: pgls_shmem_request: entry");
+	elog(DEBUG1, "pg_log_statements: pgls_shmem_request: entry");
 
 
 	if (prev_shmem_startup_hook)
@@ -311,7 +311,7 @@ pgls_shmem_startup(void)
 	pgls_enabled = true;
 	elog(LOG, "pg_log_statements: pgls_shmem_request: pg_log_statements is enabled");
 
-	elog(DEBUG5, "pg_log_statements: pgls_shmem_request: exit");
+	elog(DEBUG1, "pg_log_statements: pgls_shmem_request: exit");
 
 }
 
@@ -325,7 +325,7 @@ pgls_shmem_startup(void)
 static void
 pgls_shmem_shutdown(int code, Datum arg)
 {
-	elog(DEBUG5, "pg_log_statements: pgls_shmem_shutdown: entry");
+	elog(DEBUG1, "pg_log_statements: pgls_shmem_shutdown: entry");
 
 	/* Don't do anything during a crash. */
 	if (code)
@@ -337,7 +337,7 @@ pgls_shmem_shutdown(int code, Datum arg)
 	
 	/* currently: no action */
 
-	elog(DEBUG5, "pg_log_statements: pgls_shmem_shutdown: exit");
+	elog(DEBUG1, "pg_log_statements: pgls_shmem_shutdown: exit");
 }
 
 
@@ -347,7 +347,7 @@ pgls_shmem_shutdown(int code, Datum arg)
 void
 _PG_init(void)
 {
-	elog(DEBUG5, "pg_log_statements: _PG_init(): entry");
+	elog(DEBUG1, "pg_log_statements: _PG_init(): entry");
 	
 	elog(LOG, "pg_log_statements:_PG_init(): pg_log_statements extension detected");
 
@@ -370,7 +370,7 @@ _PG_init(void)
         next_client_auth_hook = ClientAuthentication_hook; 
         ClientAuthentication_hook = pgls_auth;          
 
-	elog(DEBUG5, "pg_log_statements: _PG_init(): exit");
+	elog(DEBUG1, "pg_log_statements: _PG_init(): exit");
 }
 
 
@@ -380,7 +380,7 @@ _PG_init(void)
 void
 _PG_fini(void)
 {
-	elog(DEBUG5, "pg_log_statements: _PG_fini(): entry");
+	elog(DEBUG1, "pg_log_statements: _PG_fini(): entry");
 
 	/* Uninstall hooks. */
 #if PG_VERSION_NUM >= 150000
@@ -390,7 +390,7 @@ _PG_fini(void)
 	ProcessUtility_hook = prev_process_utility_hook;
 	ClientAuthentication_hook = next_client_auth_hook;
 
-	elog(DEBUG5, "pg_log_statements: _PG_fini(): exit");
+	elog(DEBUG1, "pg_log_statements: _PG_fini(): exit");
 }
 
 /*
@@ -656,7 +656,7 @@ static bool pgls_stop_internal(int pid)
 	
 	for (i=0; i < pgls->current_proc_num && found == false; i++)
 	{
-	 	elog(DEBUG5, "pgls_stop pid=%d i=%d found=%d ", pid, i , found);
+	 	elog(DEBUG1, "pgls_stop pid=%d i=%d found=%d ", pid, i , found);
 
 		if (pgls->procs[i].pid == pid)
 		{
@@ -695,7 +695,7 @@ static bool pgls_stop_internal(int pid)
 		}
 
 	}
-	elog(DEBUG5, "pgls_stop pid=%d i=%d found=%d ", pid, i , found);
+	elog(DEBUG1, "pgls_stop pid=%d i=%d found=%d ", pid, i , found);
 
 	/*
  	 * we don't store history of logging start and stop requests
@@ -726,7 +726,7 @@ Datum pgls_start(PG_FUNCTION_ARGS)
 	 PGPROC	   *proc;
          
 	 pid = PG_GETARG_INT32(0);
-	 elog(DEBUG5, "pgls_start_log pid=%d", pid);
+	 elog(DEBUG1, "pgls_start_log pid=%d", pid);
 
 	 proc = BackendPidGetProc(pid);
 	 if (proc == NULL)
@@ -734,7 +734,7 @@ Datum pgls_start(PG_FUNCTION_ARGS)
 		ereport(ERROR,
 			(errmsg("PID %d is not a PostgreSQL server process", pid)));
          }
-	 elog(DEBUG5, "pgls_start pid=%d is valid", pid);
+	 elog(DEBUG1, "pgls_start pid=%d is valid", pid);
 
 	 PG_RETURN_BOOL(pgls_start_internal(pid));
 }
@@ -749,7 +749,7 @@ Datum pgls_stop(PG_FUNCTION_ARGS)
 	 PGPROC	   *proc;
 	
 	 pid = PG_GETARG_INT32(0);
-	 elog(DEBUG5, "pgls_stop_log pid=%d", pid);
+	 elog(DEBUG1, "pgls_stop_log pid=%d", pid);
 
 	 proc = BackendPidGetProc(pid);
 	 if (proc == NULL)
@@ -757,7 +757,7 @@ Datum pgls_stop(PG_FUNCTION_ARGS)
 		ereport(ERROR,
 			(errmsg("PID %d is not a PostgreSQL server process", pid)));
          }
-	 elog(DEBUG5, "pgls_stop pid=%d is valid", pid);
+	 elog(DEBUG1, "pgls_stop pid=%d is valid", pid);
 
 	 PG_RETURN_BOOL(pgls_stop_internal(pid));
 
@@ -774,7 +774,7 @@ static void pgls_vacuum()
 	PGPROC	*proc;
 	int j;
 
-	elog(DEBUG5, "pgls_vacuum entry");
+	elog(DEBUG1, "pgls_vacuum entry");
 
 	LWLockAcquire(pgls->lock, LW_EXCLUSIVE);
 
@@ -811,7 +811,7 @@ static void pgls_vacuum()
 	
 	LWLockRelease(pgls->lock);
 
-	elog(DEBUG5, "pgls_vacuum exit");
+	elog(DEBUG1, "pgls_vacuum exit");
 
 }
 
