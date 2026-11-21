@@ -48,6 +48,8 @@
 #include "libpq/auth.h"
 #include "common/ip.h"
 
+#include "utils/tuplestore.h"
+
 PG_MODULE_MAGIC;
 
 /*
@@ -143,8 +145,8 @@ static void pgls_auth(Port *port, int status);
 static bool pgls_start_filter_internal(char *filter_name, char *filter_value);
 static bool pgls_stop_filter_internal(char *filter_name, char *filter_value);
 static Datum pgls_conf_internal(FunctionCallInfo fcinfo);
-static bool pgls_start_debug_internal();
-static bool pgls_stop_debug_internal();
+static bool pgls_start_debug_internal(FunctionCallInfo fcinfo);
+static bool pgls_stop_debug_internal(FunctionCallInfo fcinfo);
 
 
 PG_FUNCTION_INFO_V1(pgls_start);
@@ -399,7 +401,7 @@ _PG_fini(void)
  *
  */
 
-static void pgls_set_log()
+static void pgls_set_log(void)
 {
 	int 	i;
 	bool	found = false;
@@ -768,7 +770,7 @@ Datum pgls_stop(PG_FUNCTION_ARGS)
  *
  */
 
-static void pgls_vacuum()
+static void pgls_vacuum(void)
 {
 	int i;
 	PGPROC	*proc;
@@ -1248,7 +1250,7 @@ static Datum pgls_conf_internal(FunctionCallInfo fcinfo)
 
 }
 
-static bool pgls_start_debug_internal()
+static bool pgls_start_debug_internal(FunctionCallInfo fcinfo)
 {
 	/* no lock */
 
@@ -1263,7 +1265,7 @@ Datum pgls_start_debug(PG_FUNCTION_ARGS)
 
         return (pgls_start_debug_internal(fcinfo));
 }
-static bool pgls_stop_debug_internal()
+static bool pgls_stop_debug_internal(FunctionCallInfo fcinfo)
 {
 	/* no lock */
 
